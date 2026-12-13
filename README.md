@@ -8,7 +8,7 @@ Diagrams as code, brought to life with animation.
 
 **[Open Studio](https://www.animark.org/studio)** · [Report an issue](https://github.com/animark-org/animark/issues/new/choose) · [Discussions](https://github.com/animark-org/animark/discussions)
 
-<!-- ![Animark Studio](assets/studio-overview.png) -->
+![Animark Studio](assets/studio-overview.png)
 
 > This repository is the public home for Animark documentation, examples and issue tracking. It does not contain the source code of the hosted service.
 
