@@ -1,0 +1,67 @@
+architecture
+title Global E-Commerce Multi-AZ Cloud Architecture
+description Global users enter via Route53 and CloudFront · ALB fans out to active-active us-east-1a / us-east-1b · Aurora replication + ElastiCache + S3 static assets · double-click the order pod or Aurora primary to drill down
+
+service users(internet)[Global Users]
+service dns(aws-route53)[Route 53 Smart DNS]
+service cdn(aws-cloudfront)[CloudFront Edge CDN] { desc: 400+ edge locations }
+service assets(aws-s3)[S3 Static Assets]
+
+group vpc(cloud)[Production VPC 10.0.0.0/16]
+service alb(aws-alb)[Application Load Balancer] in vpc
+service probe(aws-lambda)[Health Probe Lambda] in vpc
+
+group az1(server)[AZ us-east-1a] in vpc
+group eks1(aws-eks)[EKS Node Group A] in az1
+service api1(aws-ecs)[Order Service Pod] in eks1 { metrics: ×6, drilldown: order_trace }
+service cache1(aws-elasticache)[Redis Primary] in az1
+service db1(aws-rds)[Aurora MySQL Primary] in az1 { desc: Read-write writer, drilldown: aurora_internal }
+
+group az2(server)[AZ us-east-1b] in vpc
+group eks2(aws-eks)[EKS Node Group B] in az2
+service api2(aws-ecs)[Order Service Pod] in eks2 { metrics: ×6 }
+service db2(aws-rds)[Aurora MySQL Replica] in az2 { desc: Read-only replica }
+service cache2(aws-elasticache)[Redis Replica] in az2
+
+users:R --> L:dns [DNS Lookup]
+dns:R --> L:cdn [Geo Routing]
+cdn:R --> L:assets [Static Origin]
+cdn{B} --> {T}alb[HTTPS Origin] { particles: true }
+alb:B --> T:api1 [gRPC / HTTPS] { particles: true }
+alb:B --> T:api2 [gRPC / HTTPS] { particles: true }
+api1:B --> T:cache1 [Cache Read]
+api1:B --> T:db1 [RW SQL] { particles: true }
+api2:B --> T:cache2 [Cache Read]
+api2:B --> T:db2 [RO SQL]
+db1:R --> L:db2 [Storage Replication] { style: dashed, particles: true }
+cache1:R --> L:cache2 [Async Sync] { style: dashed }
+
+// Batch styles: suffix / container path / topology filters (explicit inline attrs win)
+styles {
+  &leaf { fill: cream100 }
+  cache* { fill: blue100, stroke: blue500 }
+  vpc.az1.* { stroke: green600 }
+  &unconnected { stroke: orange400 }
+}
+
+layers {
+  layer order_trace title: "Order Request Trace" {
+    tracing
+    title Create-order call waterfall
+    span s1(api-gw)[POST /orders] [0ms, 180ms]
+    span s2(order-svc)[createOrder] [12ms, 150ms] parent: s1
+    span s3(redis)[GET stock] [20ms, 32ms] parent: s2
+    span s4(aurora)[INSERT order] [40ms, 135ms] { parent: s2, status: slow, particles: true }
+  }
+
+  layer aurora_internal title: "Aurora Cluster Internals" {
+    architecture
+    group cluster(aws-rds)[Aurora Cluster]
+    service writer(aws-rds)[Writer Instance] in cluster
+    service reader(aws-rds)[Reader Instance] in cluster
+    service storage(aws-s3)[Shared Storage Volume (6 copies)]
+    writer --> storage [Redo log write] { particles: true }
+    reader --> storage [Page read]
+    writer --> reader [Replica lag < 20ms] { style: dashed }
+  }
+}

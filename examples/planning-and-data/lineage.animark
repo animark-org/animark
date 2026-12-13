@@ -1,0 +1,49 @@
+lineage
+title Global E-Commerce Lakehouse & Real-time Anti-Fraud Data Lineage
+description From multi-source ingestion through Flink dual-stream joins and Iceberg lakehouse layering to real-time risk feature delivery
+
+// Stage lanes: stage <id> [<label>] (left to right)
+stage sources [Sources & Ingestion]
+stage bronze [Raw Lake (Iceberg Bronze)]
+stage silver [Cleansed (dbt Silver)]
+stage gold [Marts & Aggregates (Gold)]
+stage serving [Serving & Risk Control]
+
+// Data assets: <type> <id>(<type>)[<label>] in <stage> { metrics / status }
+stream kafka_orders(stream)[orders_cdc_stream] in sources { throughput: high, freshness: sub-second }
+table rds_users(table)[users_master_db] in sources { freshness: hourly }
+stream kafka_clicks(stream)[user_clickstream] in sources { throughput: high }
+
+job flink_enrich(job)[Flink Realtime Enrichment] in bronze { current: true, engine: flink }
+table ice_orders_raw(table)[orders_raw_iceberg] in bronze { freshness: near-real-time }
+
+job dbt_normalize(job)[dbt Core Normalizer] in silver { engine: dbt }
+table dw_fact_orders(table)[fact_orders_valid] in silver { quality: 99.9% }
+table dw_dim_users(table)[dim_users_scd2] in silver
+
+job spark_metrics(job)[Spark Aggregation Mart] in gold { critical: true, engine: spark }
+table dm_daily_gmv(table)[dm_realtime_gmv_summary] in gold { freshness: 1min }
+table dm_user_risk_profile(table)[dm_antifraud_features] in gold { quality: 100% }
+
+consumer bi_dashboard(consumer)[Executive BI Portal] in serving { tag: Metabase }
+consumer fraud_engine(consumer)[Realtime Anti-Fraud Model] in serving { critical: true, tag: Risk Engine }
+
+// Lineage edges: <upstream> -> <downstream>: [label] { particles / throughput / backpressure }
+kafka_orders -> flink_enrich: [CDC Stream] { particles: true, throughput: high }
+rds_users -> flink_enrich: [Lookup Dim]
+kafka_clicks -> flink_enrich: [Sessionize] { particles: true, throughput: high }
+
+flink_enrich -> ice_orders_raw: [Sink Raw] { particles: true }
+ice_orders_raw -> dbt_normalize: [Incremental Read]
+dbt_normalize -> dw_fact_orders: [Validate & Dedupe]
+rds_users -> dbt_normalize: [SCD2 Extract]
+dbt_normalize -> dw_dim_users: [Build SCD2]
+
+dw_fact_orders -> spark_metrics: [Window Aggregate] { particles: true }
+dw_dim_users -> spark_metrics: [Join Profile]
+
+spark_metrics -> dm_daily_gmv: [Write Mart] { particles: true }
+dw_fact_orders -> dm_user_risk_profile: [Realtime Features] { particles: true, backpressure: true }
+
+dm_daily_gmv -> bi_dashboard: [API Query]
+dm_user_risk_profile -> fraud_engine: [gRPC Inference] { particles: true, throughput: high }

@@ -1,0 +1,48 @@
+name: Diagram rendering / 图表渲染异常
+description: Layout overflow, text size or edge routing. 布局溢出、字号或连线路由问题。
+title: "[Rendering]: "
+labels: ["rendering"]
+body:
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: Symptom / 异常类型
+      multiple: true
+      options:
+        - Layout overflow or overlap / 布局溢出或重叠
+        - Text size or wrapping / 字号或换行
+        - Edge routing / 连线路由
+        - Animation / 动画
+        - Export (PNG, SVG, ...) / 导出
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where / 出现位置
+      multiple: true
+      options:
+        - Web Studio
+        - MCP Server
+        - VS Code Extension
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: dsl
+    attributes:
+      label: "`.animark` source / 图表代码"
+      description: Public tracker - remove confidential names. 公开可见，请脱敏。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot and expected result / 截图与期望效果
+    validations:
+      required: true
+  - type: input
+    id: viewport
+    attributes:
+      label: Theme, language and window size / 主题、语言与窗口尺寸

@@ -1,0 +1,31 @@
+name: Feature request / 功能需求
+description: New diagram type, DSL syntax or tool integration. 新图表类型、语法或工具集成。
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind / 类型
+      options:
+        - New diagram type / 新图表类型
+        - DSL syntax / DSL 语法
+        - Tool integration / 工具集成
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / 使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / 建议方案
+      description: A sketch of the syntax or behavior you would like. 期望的语法或行为示意。
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / 替代方案
