@@ -8,7 +8,7 @@
 
 **[在线体验 Studio](https://www.animark.org/studio)** · [问题反馈](https://github.com/animark-org/animark/issues/new/choose) · [讨论区](https://github.com/animark-org/animark/discussions)
 
-<!-- ![Animark Studio](assets/studio-overview.png) -->
+![Animark Studio](assets/studio-overview.png)
 
 > 本仓库是 Animark 的公开文档、示例与工单主页，不包含在线服务的源代码。
 
