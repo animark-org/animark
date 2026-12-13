@@ -48,13 +48,15 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp"]
+      "args": ["-y", "@animark-org/mcp@2.0.0"]
     }
   }
 }
 ```
 
-也可用安装器自动写入：`npx @animark-org/mcp init`。需要 Node.js 20 或更高版本。
+也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@2.0.0 init`。需要 Node.js 20 或更高版本。
+
+开源的 MCP 桥接器位于 [animark-org/mcp-server](https://github.com/animark-org/mcp-server)，MCP 与客户端配置问题请提交到其 [Issue](https://github.com/animark-org/mcp-server/issues/new/choose)。
 
 ## 仓库内容
 

@@ -48,13 +48,15 @@ Claude Code (`.mcp.json` in your project) or Cursor (`~/.cursor/mcp.json`):
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp"]
+      "args": ["-y", "@animark-org/mcp@2.0.0"]
     }
   }
 }
 ```
 
-Or let the installer write it: `npx @animark-org/mcp init`. Requires Node.js 20 or newer.
+Or let the installer write both files in your project: `npx @animark-org/mcp@2.0.0 init`. Requires Node.js 20 or newer.
+
+The open-source MCP bridge lives in [animark-org/mcp-server](https://github.com/animark-org/mcp-server). Report MCP and client setup problems in its [issue tracker](https://github.com/animark-org/mcp-server/issues/new/choose).
 
 ## In this repository
 
