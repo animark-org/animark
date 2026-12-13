@@ -1,0 +1,36 @@
+er
+title Core E-Commerce Transaction Data Model (DDD)
+description Lean schema focused on order headers and order lines and SKU stock-keeping units with their constraints
+version 3.0.0
+
+node SKU : Stock-Keeping Unit { fill: orange100, stroke: orange400 } {
+    string sku_id PK UUID
+    string title
+    decimal price
+    int stock_available
+}
+
+node ORDERS : Order Header { fill: blue100, stroke: blue500, current: true } {
+    string order_id PK UUID
+    string buyer_id FK
+    decimal total_amount
+    string status Enum: UNPAID, PAID
+}
+
+node ORDER_LINE : Order Line Snapshot { fill: cream100, stroke: cream400 } {
+    string line_id PK UUID
+    string order_id FK
+    string sku_id FK
+    int quantity
+    decimal snapshot_price
+}
+
+node PAYMENT : Payment Transaction { fill: green100, stroke: green500 } {
+    string pay_id PK UUID
+    string order_id FK UK
+    string channel Enum: ALIPAY, STRIPE
+}
+
+SKU ||--o< ORDER_LINE : reserves stock { style: dotted, stroke: orange900 }
+ORDERS ||--|< ORDER_LINE : contains lines { current: true, stroke: blue500 }
+ORDERS ||--|| PAYMENT : paid by { particles: true, stroke: green500, weight: bold }

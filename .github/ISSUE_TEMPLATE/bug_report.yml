@@ -1,0 +1,46 @@
+name: Bug report / 缺陷反馈
+description: Something does not work as expected. 功能异常。
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This tracker is public. Remove tokens, internal hostnames and confidential names before posting.
+        本工单公开可见，请先移除令牌、内部主机名和保密名称。
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected surface / 影响端
+      multiple: true
+      options:
+        - Web Studio
+        - MCP Server
+        - VS Code Extension
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述
+      description: Include steps to reproduce. 请写明复现步骤。
+    validations:
+      required: true
+  - type: textarea
+    id: dsl
+    attributes:
+      label: Minimal `.animark` reproduction / 复现代码
+      description: The smallest diagram that shows the problem. 能复现问题的最小图表代码。
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / 期望行为
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      placeholder: "Browser, OS, IDE, MCP client, @animark-org/mcp version"

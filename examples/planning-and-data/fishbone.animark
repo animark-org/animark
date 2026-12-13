@@ -1,0 +1,28 @@
+fishbone
+title Black Friday Peak Outage Root Cause Analysis (5M1E)
+description Root cause analysis of a critical incident along the 5M1E dimensions
+
+root : Midnight Checkout Cascading Failure { critical: true, fill: red500, color: white }
+    man : People & Process { fill: orange100, stroke: orange900 }
+        m1 : No Double-Check on Core Config Changes { critical: true, fill: red100, stroke: red500 }
+            m1_1 : Approval Gateway Misconfig Skipped Security Review
+            m1_2 : Release Platform Lacks Mandatory Code Diff
+        m2 : Insufficient Incident Drills
+            m2_1 : Chaos Platform Misses Edge Network Faults
+            m2_2 : Degradation Runbook Stale for 6 Months
+
+    machine : Infrastructure & Hardware { fill: blue100, stroke: blue500 }
+        mac1 : Redis Cluster NIC Bandwidth Saturated
+        mac2 : Auto-Scaling Script Has 5-Minute Lag
+
+    method : Architecture & Code { fill: cream100, stroke: cream500 }
+        met1 : Promo Rules API Has No Circuit-Breaker Timeout { critical: true, fill: red100, stroke: red500 }
+        met2 : Missing Composite Index on Product Table
+
+    measure : Monitoring & Alerting { fill: green100, stroke: green500 }
+        mea1 : Business Dashboards Too Coarse (Per-Minute)
+        	mea1_1 : Prometheus Scrape Interval Set to 60s
+        	mea1_2 : Dashboards Lack P999 Latency Breakdown
+        mea2 : Core RPC Failure Alert Threshold Too High
+        	mea2_1 : Static 5% Threshold Without Anomaly Detection { critical: true, fill: red100, stroke: red500 }
+        	mea2_2 : Alert Channel Congestion Delayed SMS by 15 Min { style: dotted }
