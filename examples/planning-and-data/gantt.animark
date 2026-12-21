@@ -1,43 +1,38 @@
 gantt
+// Question answered: when does each workstream start and finish, and which tasks gate the release date?
 title E-Commerce Platform V3.0 Engineering Delivery Roadmap
 description End-to-end microservices architecture and multi-platform release plan
+today: 2026-06-12
 
-box startup : Kickoff & Design { fill: blue100, stroke: blue300 } {
-    p1 : Project Kickoff & Requirements, 2026-06-01, 5d { current: true, fill: blue500 }
-    p2 : High-Level Architecture Design, after p1, 4d { critical: true, fill: red500 }
-    p3 : UI/UX Prototype Validation, after p1, 6d { fill: cream300 }
-    p4 : Data Model & API Contract Review, after p2, 3d { fill: cream300 }
-    m1 : Milestone 1 - Design Freeze, after p4 { milestone: true, shape: diamond, fill: orange900 }
+box startup : Kickoff & Design {
+  p1 : Project Kickoff & Requirements, 2026-06-01, 5d { done: true }
+  p2 : High-Level Architecture Design, after p1, 4d { critical: true }
+  p4 : Data Model & API Contract Review, after p2, 3d { current: true }
+  m1 : Milestone 1 - Design Freeze, after p4 { milestone: true, shape: diamond }
 }
 
-box backend : Backend Microservices { fill: green100, stroke: green300 } {
-    b1 : Core Order Service Development, after p4, 10d { current: true, fill: green500 }
-    b2 : Stripe/PayPal Gateway Integration, after b1, 7d { critical: true, fill: red500 }
-    b3 : Inventory & Logistics Scheduling, after p4, 12d { fill: cream300 }
-    b4 : LLM Recommendation Integration, 2026-06-15, 8d { fill: cream300 }
-    b5 : Service Integration Testing, after b2 b3, 5d { critical: true, fill: red500 }
+box backend : Backend Microservices {
+  b1 : Core Order Service Development, after p4, 10d { current: true }
+  b2 : Payment Gateway Integration, after b1, 7d { critical: true }
+  b5 : Service Integration Testing, after b2, 5d { critical: true }
 }
 
-box frontend : Frontend & Mobile { fill: orange100, stroke: orange300 } {
-    f1 : Admin Console Component Library, after p3, 4d { fill: cream300 }
-    f2 : Storefront Web & Mini-App Pages, after f1, 10d { current: true, fill: orange900 }
-    f3 : Flutter Mobile App Adaptation, 2026-06-10, 12d { fill: cream300 }
-    f4 : End-to-End API Integration, after b1 f2, 5d { fill: orange900 }
+box frontend : Frontend & Mobile {
+  f1 : Admin Console Component Library, after p2, 4d
+  f2 : Storefront Web & Mini-App Pages, after f1, 10d { current: true }
+  f4 : End-to-End API Integration, after b1 f2, 5d
 }
 
-box qa : Quality & Security { fill: cream100, stroke: cream300 } {
-    t1 : Automated Unit Tests, after p4, 15d { fill: cream300 }
-    t2 : System & E2E Regression, after b5 f4, 6d { critical: true, fill: red500 }
-    t3 : Load Testing & Performance Tuning, after t2, 4d { fill: cream300 }
-    t4 : Third-Party Pen Test & Fixes, after t3, 3d { fill: cream300 }
-    m2 : Milestone 2 - Release Ready, after t4 { milestone: true, shape: diamond, fill: orange900 }
+box qa : Quality & Security {
+  t2 : System & E2E Regression, after b5 f4, 6d { critical: true }
+  t3 : Load Testing & Performance Tuning, after t2, 4d
+  t4 : Third-Party Pen Test & Fixes, after t3, 3d
+  m2 : Milestone 2 - Release Ready, after t4 { milestone: true, shape: diamond }
 }
 
-box ops : Ops & Canary Rollout { fill: blue100, stroke: blue300 } {
-    ops1 : AWS Production Infrastructure, 2026-06-22, 4d { fill: cream300 }
-    ops2 : CI/CD Pipeline Setup, after ops1, 3d { fill: cream300 }
-    ops3 : Canary Deployment & Dogfooding, after m2, 4d { current: true, fill: blue500 }
-    ops4 : Data Migration & Cutover Drill, after ops3, 2d { fill: cream300 }
-    ops5 : GA Launch & Observability, after ops4, 3d { critical: true, fill: red500 }
-    m3   : Milestone 3 - Production Release, after ops5 { milestone: true, shape: diamond, fill: green500 }
+box ops : Ops & Canary Rollout {
+  ops3 : Canary Deployment & Dogfooding, after m2, 4d { current: true }
+  ops4 : Data Migration & Cutover Drill, after ops3, 2d
+  ops5 : GA Launch & Observability, after ops4, 3d { critical: true }
+  m3   : Milestone 3 - Production Release, after ops5 { milestone: true, shape: diamond }
 }

@@ -17,6 +17,9 @@ body:
         - Web Studio
         - MCP Server
         - VS Code Extension
+        - GitHub Action
+        - CLI / runner
+        - Embed SDK
         - Docs
     validations:
       required: true
@@ -43,4 +46,5 @@ body:
     id: environment
     attributes:
       label: Environment / 运行环境
-      placeholder: "Browser, OS, IDE, MCP client, @animark-org/mcp version"
+      description: "Include the versions of the packages involved: @animark-org/mcp, @animark-org/runner (animark --version), @animark-org/embed, the VS Code extension, or the github-action tag."
+      placeholder: "Browser, OS, IDE, MCP client, package versions"

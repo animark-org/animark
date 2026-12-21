@@ -1,26 +1,17 @@
-# Animark for VS Code, Cursor, Windsurf and Antigravity
+# Animark for VS Code
 
-Version 0.1.0. Requires VS Code API 1.85 or newer.
+The extension (current release 0.3.0) gives `.animark` and `.amk` files a live side preview, diagnostics while you type, completion and hover help, snippets, and SVG / PNG export.
 
-> **Availability:** the extension is not listed on the VS Code Marketplace or Open VSX yet. Watch this repository for the release.
+## Install
 
-<!-- ![Live preview](../../assets/vscode-preview.png) -->
+```bash
+code --install-extension animark-org.animark-vscode
+```
 
-## Features
+Or search for `Animark` in the Extensions view, or use the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode).
 
-- **Live animated preview** (`Cmd+K V` / `Ctrl+K V`) for all 40 diagram types in `.animark` and `.amk` files.
-- **Two-way highlighting**: moving the cursor highlights the element on the canvas; clicking the canvas jumps to its source line.
-- **Markdown**: a preview CodeLens above every `animark` code block.
-- **Diagnostics**: parse errors and topology warnings in the editor and Problems panel.
-- **Syntax highlighting and snippets**, such as `amk-arch`, `amk-tracing`, `amk-sankey`.
-- **Export** to SVG or PNG, and **Open in Animark Studio**.
-- **Generate diagrams** from selected files or folders. Many generators run offline; semantic ones use your editor's model or an endpoint you configure.
+## Links
 
-## Settings
-
-| Setting | Default | Description |
-|---|---|---|
-| `animark.studioUrl` | `https://www.animark.org` | Studio used by *Open in Animark Studio* |
-| `animark.outputDirectory` | `docs/diagrams` | Where generated diagrams are saved |
-| `animark.ai.endpoint` / `apiKey` / `model` | empty | Fallback model for AI generators |
-| `animark.diagnostics.enabled` | `true` | Show errors and warnings in the editor |
+- Documentation: [animark.org/docs/integrations/vscode-extension](https://www.animark.org/docs/integrations/vscode-extension)
+- Repository, settings and changelog: [animark-org/vscode-animark](https://github.com/animark-org/vscode-animark)
+- Bugs: [open an issue](https://github.com/animark-org/vscode-animark/issues)
