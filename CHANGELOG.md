@@ -9,6 +9,7 @@ Release notes of the Animark packages. Each section links to the package's own c
 
 Full changelog: [animark-org/mcp-server](https://github.com/animark-org/mcp-server/blob/main/CHANGELOG.md)
 
+- **2.4.0** (2026-12-21): `validate_dsl` accepts `style` and returns style warnings (the bridge drops it with a `STYLE_UNSUPPORTED_BY_SERVER` warning on services that do not support it); error hints follow the response `code`; license is MIT.
 - **2.3.0** (2026-12-18): `render_diagram` accepts `theme` (`paper`, `paper-dark`, `light`, `dark`), `colorMode` (`semantic`, `literal`) and `locale` (`en`, `zh-CN`).
 - **2.2.2** (2026-12-16): `npm run sync-catalog` generates the diagram catalog from animark-web.
 - **2.2.1** (2026-12-16): `@pin` warning for diagram types that ignore it; clearer errors for plan limits and rate limits; tokens are redacted from error output.
@@ -20,6 +21,7 @@ Full changelog: [animark-org/mcp-server](https://github.com/animark-org/mcp-serv
 
 Full changelog: [animark-org/embed](https://github.com/animark-org/embed/blob/main/CHANGELOG.md)
 
+- **1.2.0** (2026-12-21): `locale` option (`en`, `zh-CN`); **behaviour change:** a `baseUrl` with the same origin as the page is refused (`onError` code `same-origin`); license is MIT.
 - **1.1.0** (2026-12-16): generated diagram catalog; `onError` callback and in-place error messages.
 - **1.0.0** (2026-12-15): web component, React and Vue 3 components, remark and markdown-it plugins.
 

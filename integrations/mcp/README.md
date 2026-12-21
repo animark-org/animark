@@ -1,13 +1,13 @@
 # Animark MCP Server
 
-[`@animark-org/mcp`](https://www.npmjs.com/package/@animark-org/mcp) (current release 2.3.0) lets Claude Desktop, Claude Code, Cursor, Windsurf and other MCP clients draw, validate, lint, render and save Animark diagrams. Requires Node.js 20 or newer.
+[`@animark-org/mcp`](https://www.npmjs.com/package/@animark-org/mcp) (current release 2.4.0) lets Claude Desktop, Claude Code, Cursor, Windsurf and other MCP clients draw, validate, lint, render and save Animark diagrams. Requires Node.js 20 or newer.
 
-Diagram text is sent to the Animark service for parsing and rendering. `render_diagram` takes optional `theme`, `colorMode` and `locale` arguments.
+Diagram text is sent to the Animark service for parsing and rendering. `render_diagram` takes optional `theme`, `colorMode` and `locale` arguments. `validate_dsl` supports `style` and returns style warnings (for example literal colors or font sizes that are too small).
 
 ## Install
 
 ```bash
-npx -y @animark-org/mcp@2.3.0 init
+npx -y @animark-org/mcp@2.4.0 init
 ```
 
 This writes `.mcp.json` and `.cursor/mcp.json` in the current project. Restart the client afterwards.

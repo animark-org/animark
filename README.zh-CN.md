@@ -18,7 +18,7 @@
 - **自动布局**：你只描述节点和连线，Animark 负责摆放和走线。需要固定位置时，用 `@pin` 钉住节点。
 - **可读的字号。** 100% 缩放下，节点与说明文字不小于 12px；连线标签和副标题为 11px，徽标为 10px。图会按画布缩放，屏上最小文字保持在 8px 以上。样式检查 `min-font-size` 会拒绝低于 10px 的显式 `fontSize`。
 - **架构体检**：5 条静态 [`ARCH_*` 规则](docs/arch-lint-rules.md)，发现跨层直连数据库、循环依赖等风险。
-- **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置。不带 API 密钥时按 IP 共享每分钟 60 次的额度。
+- **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置（`validate_dsl` 支持 `style`，返回样式告警）。不带 API 密钥时按 IP 共享每分钟 60 次的额度。
 - **VS Code 扩展**：侧边实时预览、边写边诊断、导出 SVG / PNG。[在 Marketplace 获取](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode)。
 
 ## 快速上手
@@ -66,13 +66,13 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.3.0"]
+      "args": ["-y", "@animark-org/mcp@2.4.0"]
     }
   }
 }
 ```
 
-也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@2.3.0 init`。需要 Node.js 20 或更高版本。
+也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@2.4.0 init`。需要 Node.js 20 或更高版本。
 
 开源的 MCP 桥接器位于 [animark-org/mcp-server](https://github.com/animark-org/mcp-server)，MCP 与客户端配置问题请提交到其 [Issue](https://github.com/animark-org/mcp-server/issues/new/choose)。
 
@@ -80,7 +80,7 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
 
 | 集成 | 作用 | 安装 | 仓库 |
 |---|---|---|---|
-| **MCP server** | 让 AI 助手绘制、校验、体检和渲染图表 | `npx -y @animark-org/mcp@2.3.0 init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
+| **MCP server** | 让 AI 助手绘制、校验、体检和渲染图表 | `npx -y @animark-org/mcp@2.4.0 init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
 | **VS Code 扩展** | `.animark` 文件的实时预览、诊断与导出 | `code --install-extension animark-org.animark-vscode` | [animark-org/vscode-animark](https://github.com/animark-org/vscode-animark) |
 | **GitHub Action** | 检查 PR 中的图表，并用可视化对比评论 | `uses: animark-org/github-action@v1` | [animark-org/github-action](https://github.com/animark-org/github-action) |
 | **CLI** | 在 CI 中校验与体检，渲染 SVG / PNG，也可使用 Animark 云端（`--backend cloud`） | `npx @animark-org/runner --help` | [animark-org/runner](https://github.com/animark-org/runner) |

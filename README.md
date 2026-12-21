@@ -18,7 +18,7 @@ Diagrams as code, brought to life with animation.
 - **Automatic layout**: you describe nodes and connections, Animark places and routes them. Pin nodes with `@pin` when you want a fixed position.
 - **Readable type.** At 100% zoom, node and description text is at least 12 px; edge labels and subtitles are 11 px and badges are 10 px. Diagrams are scaled to fit the canvas, and the on-screen size of the smallest text is kept at 8 px or more. The style check `min-font-size` rejects an explicit `fontSize` below 10 px.
 - **Architecture checks**: five static [`ARCH_*` rules](docs/arch-lint-rules.md) flag database bypasses, dependency cycles and similar risks.
-- **AI collaboration over MCP**: [`@animark-org/mcp`](integrations/mcp/README.md) runs with `npx`, with no configuration needed to draw, validate and lint. Without an API key you share a per-IP limit of 60 requests per minute.
+- **AI collaboration over MCP**: [`@animark-org/mcp`](integrations/mcp/README.md) runs with `npx`, with no configuration needed to draw, validate and lint (`validate_dsl` supports `style`, which returns style warnings). Without an API key you share a per-IP limit of 60 requests per minute.
 - **VS Code extension**: live side preview, diagnostics while you type, and SVG / PNG export. [Get it from the Marketplace](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode).
 
 ## Quick start
@@ -66,13 +66,13 @@ Claude Code (`.mcp.json` in your project) or Cursor (`~/.cursor/mcp.json`):
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.3.0"]
+      "args": ["-y", "@animark-org/mcp@2.4.0"]
     }
   }
 }
 ```
 
-Or let the installer write both files in your project: `npx @animark-org/mcp@2.3.0 init`. Requires Node.js 20 or newer.
+Or let the installer write both files in your project: `npx @animark-org/mcp@2.4.0 init`. Requires Node.js 20 or newer.
 
 The open-source MCP bridge lives in [animark-org/mcp-server](https://github.com/animark-org/mcp-server). Report MCP and client setup problems in its [issue tracker](https://github.com/animark-org/mcp-server/issues/new/choose).
 
@@ -80,7 +80,7 @@ The open-source MCP bridge lives in [animark-org/mcp-server](https://github.com/
 
 | Integration | What it does | Install | Repository |
 |---|---|---|---|
-| **MCP server** | Lets AI assistants draw, validate, lint and render diagrams | `npx -y @animark-org/mcp@2.3.0 init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
+| **MCP server** | Lets AI assistants draw, validate, lint and render diagrams | `npx -y @animark-org/mcp@2.4.0 init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
 | **VS Code extension** | Live preview, diagnostics and export for `.animark` files | `code --install-extension animark-org.animark-vscode` | [animark-org/vscode-animark](https://github.com/animark-org/vscode-animark) |
 | **GitHub Action** | Checks diagrams in pull requests and comments with a visual diff | `uses: animark-org/github-action@v1` | [animark-org/github-action](https://github.com/animark-org/github-action) |
 | **CLI** | Validates and lints in CI, renders SVG and PNG, and can use the Animark cloud (`--backend cloud`) | `npx @animark-org/runner --help` | [animark-org/runner](https://github.com/animark-org/runner) |
