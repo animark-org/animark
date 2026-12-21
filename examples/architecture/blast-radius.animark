@@ -3,24 +3,30 @@ title Payment Gateway Timeout Cascading Blast Radius & Circuit Breaker Topology
 description A payment channel outage cascades into blocked call chains until a Sentinel circuit breaker short-circuits it and an offline fallback queue absorbs the load
 
 // Zones: zone <id> [<label>] { severity: critical | high | medium | isolated } (from the epicenter outwards, left to right)
-zone r0 [R0: Epicenter] { severity: critical }
-zone r1 [R1: Blast Zone] { severity: high }
-zone r2 [R2: Protected Zone] { severity: isolated }
+zone r0 [R0 Epicenter] { severity: critical }
+zone r1 [R1 Blast] { severity: high }
+zone r2 [R2 Protected] { severity: isolated }
 
 // Components: <type> <id>(<type>)[<label>] in <zone> { metrics / status } (types: fault / service / db / queue / barrier / fallback)
-fault pay_gw_timeout(fault)[3rd-Party Payment Gateway Timeout] in r0 { errorRate: 100%, status: fatal, current: true }
+fault pay_gw_timeout(fault)[Gateway Timeout] in r0 { errorRate: 100%, status: fatal, current: true }
 
-service trade_core(service)[Trade Settlement Core] in r1 { threadPool: 99% full, status: degraded, critical: true }
-service order_svc(service)[Order Fulfillment Service] in r1 { latency: 4800ms, status: degraded }
+service trade_core(service)[Trade Core] in r1 { threadPool: 99% full, status: degraded, critical: true }
+service order_svc(service)[Order Service] in r1 { latency: 4800ms, status: degraded }
 
-barrier sentinel_breaker(barrier)[Sentinel Circuit Breaker] in r2 { threshold: 50% err, status: tripped, current: true }
-service member_center(service)[Membership & Loyalty] in r2 { status: healthy, rps: 15k }
-fallback degraded_queue(fallback)[Offline Compensation Queue] in r2 { tag: Fallback SLA }
+barrier sentinel_breaker(barrier)[Sentinel Breaker] in r2 { threshold: 50% err, status: tripped, current: true }
+service member_center(service)[Membership] in r2 { status: healthy, rps: 15k }
+fallback degraded_queue(fallback)[Fallback Queue] in r2 { tag: Fallback SLA }
 
 // Edges: <src> -> <dst>: [label] { particles / cascade }; <src> -x <dst> is a severed (short-circuited) link
-pay_gw_timeout -> trade_core: [Pool Exhaustion Cascade] { particles: true, cascade: true }
-trade_core -> order_svc: [Call Stack Pile-up] { particles: true, cascade: true }
-order_svc -> sentinel_breaker: [Threshold Storm] { particles: true, cascade: true }
+pay_gw_timeout -> trade_core: [Pool Full] { particles: true, cascade: true }
+trade_core -> order_svc: [Pile-up] { particles: true, cascade: true }
+order_svc -> sentinel_breaker: [Storm] { particles: true, cascade: true }
 
-sentinel_breaker -x member_center: [Short-Circuit Isolation] { severed: true }
-sentinel_breaker -> degraded_queue: [Offline Fallback Enqueue] { particles: true, style: dashed }
+sentinel_breaker -x member_center: [Break] { severed: true }
+sentinel_breaker -> degraded_queue: [Enqueue] { particles: true, style: dashed }
+
+walkthrough {
+  step "1. Epicenter and Cascade" : focus(blastradius_node_0, blastradius_node_1, blastradius_node_2) { description: "A gateway timeout exhausts the settlement thread pool and cascades." }
+  step "2. Circuit Breaker" : focus(blastradius_node_3) { description: "Sentinel trips at the 50% error threshold." }
+  step "3. Protected Zone" : focus(blastradius_node_4, blastradius_node_5) { description: "Membership stays healthy while the fallback queue absorbs retries." }
+}

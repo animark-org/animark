@@ -1,31 +1,27 @@
 c4
+// Question answered: which containers make up the cross-border commerce platform, and how do they talk to users and external systems?
 title Cross-Border E-Commerce Platform Container View (C4)
-description Global buyers and merchants reach the platform via Web / App; the API gateway fronts order and inventory services backed by Aurora and Redis; async events flow through Kafka to Stripe and logistics partners
+description Global buyers reach the platform via Web / App; the API gateway fronts the order service backed by Aurora, with payments handed to the payment gateway
 version 3.0.0
+theme: c4-muted
 
-person buyer : Buyer { layer: 0, desc: Browses products and places orders and pays online }
-person merchant : Merchant Operator { layer: 0, desc: Maintains the catalog and handles shipments }
+person buyer : Buyer { layer: 0 }
 
 system_boundary platform "Cross-Border E-Commerce Platform" {
-    container web_app : Web & Mobile App { layer: 1, tech: React / Next.js, desc: Responsive storefront with real-time checkout }
-    container gateway : API Gateway (Kong) { layer: 2, tech: Kong / Hono, desc: Global auth and rate limiting and routing }
-    container trade_svc : Order & Trading Service (Go) { layer: 3, tech: Go / gRPC, desc: Order state machine and pricing }
-    container inv_svc : Inventory Service (Java) { layer: 3, tech: Java / Spring Boot, desc: Real-time stock locking and anti-overselling }
-    queue kafka : Kafka Event Hub { layer: 3, tech: Apache Kafka, desc: Peak shaving and system decoupling }
-    database aurora : Aurora MySQL { layer: 4, tech: MySQL 8.0, desc: Strongly consistent order storage }
-    database redis : Redis Cluster { layer: 4, tech: Redis Cluster, desc: Hot product cache and stock counters }
+  container gateway : API Gateway (Kong) { layer: 1, tech: Kong / Hono }
+  container trade_svc : Order Service (Go) { layer: 2, tech: Go / gRPC }
+  database aurora : Aurora MySQL { layer: 2, tech: MySQL 8.0 }
 }
 
-external payment_gw : Stripe / PayPal Gateway { layer: 4, desc: Global payment acceptance and fraud detection }
-external wms_system : 3PL Cross-Border WMS { layer: 4, desc: Shipping labels and line-haul tracking }
+external payment_gw : Payment Gateway { layer: 3 }
 
-buyer -> web_app : Browse and Place Orders { tech: HTTPS, particles: true }
-merchant -> web_app : Pack and Ship Orders { tech: HTTPS }
-web_app -> gateway : Send Trade Requests { tech: HTTPS / JSON, particles: true }
-gateway -> trade_svc : Route via gRPC { tech: gRPC, particles: true }
-trade_svc -> inv_svc : Reserve Stock { tech: gRPC }
-trade_svc --> kafka : Publish OrderPaid Event { tech: Kafka Event }
+buyer -> gateway : Order { tech: HTTPS, particles: true }
+gateway -> trade_svc : Route { tech: gRPC, particles: true }
 trade_svc -> aurora : Write Orders { tech: SQL / TLS }
-inv_svc -> redis : Atomic Stock Decrement { tech: Redis RESP }
-kafka --> wms_system : Push Fulfillment Tasks { tech: Webhook }
-trade_svc -> payment_gw : Open Secure Checkout { tech: REST API }
+trade_svc -> payment_gw : Checkout { tech: REST API }
+
+walkthrough {
+  step "1. Users and Storefront" : focus(buyer, gateway) { description: "Buyers reach the platform through the API gateway." }
+  step "2. Core Services" : focus(gateway, trade_svc) { description: "The gateway routes trades to the order service." }
+  step "3. Data and Partners" : focus(aurora, payment_gw) { description: "Orders persist to Aurora and hand off to the payment gateway." }
+}

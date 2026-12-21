@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    name: Validate changed examples
+    # The action reads the files changed in a pull request, so it has nothing to do on push.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: animark-org/github-action@906f63a7a82b8dfe14a05ecaf70c133c60316b74 # v1.1.0
+        with:
+          files: 'examples/**/*.animark'
+          style: true
+          fail_on: warning
+          comment_mode: changes_only
+          previews: false
+
+  mcp-version:
+    name: README pins the latest MCP version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Compare with npm latest (warning only)
+        shell: bash
+        run: |
+          pinned=$(grep -ohE '@animark-org/mcp@[0-9]+\.[0-9]+\.[0-9]+' README.md README.zh-CN.md integrations/mcp/README.md | sed 's/.*@//' | sort -u)
+          if [ "$(printf '%s\n' "$pinned" | grep -c .)" -ne 1 ]; then
+            echo "::warning::The docs pin different MCP versions: $(printf '%s' "$pinned" | tr '\n' ' ')"
+          fi
+          if ! latest=$(npm view @animark-org/mcp version); then
+            echo "::warning::Could not read the latest version from npm"
+            exit 0
+          fi
+          for v in $pinned; do
+            if [ "$v" != "$latest" ]; then
+              echo "::warning::The docs pin @animark-org/mcp@$v but npm latest is $latest"
+            fi
+          done
+          echo "pinned: $(printf '%s' "$pinned" | tr '\n' ' ') latest: $latest"
+
+  links:
+    name: Relative links in Markdown
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: node scripts/check-links.mjs
