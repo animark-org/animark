@@ -1,41 +1,35 @@
 state
+// Question answered: which states does an order pass through from placement to completion, and which transitions are abnormal exits?
 title E-Commerce Order Lifecycle Finite State Machine (FSM)
 description Rigorous state transitions covering forward fulfillment and timeout closure plus the reverse refund flow
 version 3.0.0
 
-node start_node : Start { layer: 1, shape: circle, fill: dark, color: white }
-
-box forward_flow : Forward Fulfillment Flow { layer: 1, style: dashed, fill: blue100, stroke: blue300 } {
-    node pending_pay : Pending Payment {  fill: cream100, stroke: cream400 }
-    node paid_unshipped : Paid / Awaiting Shipment {  fill: blue100, stroke: blue500, current: true, desc: Triggers downstream shipment order }
-    node picking : Picking & Packing {  fill: cream100, stroke: cream400 }
-    node shipped : Shipped / In Transit {  fill: cream100, stroke: cream400 }
-    node success : Delivered / Completed {  fill: green100, stroke: green500, color: green900, weight: bold }
+box forward_flow : Forward Fulfillment Flow { layer: 1 } {
+  node pending_pay : Pending Payment
+  node paid_unshipped : Paid { current: true }
+  node shipped : Shipped
+  node success : Delivered
 }
 
-box reverse_flow : Reverse Refund Flow { layer: 2, style: dashed, fill: orange100, stroke: orange300 } {
-    node after_sales : Refunding {  fill: orange100, stroke: orange900 }
-    node refund_success : Refund Completed {   fill: red100, stroke: red500, critical: true, desc: Approved and paid out by finance }
-    node refund_closed : Refund Cancelled {  fill: cream100, stroke: cream400, desc: Withdrawn by the buyer }
+box reverse_flow : Reverse Refund Flow { layer: 2 } {
+  node after_sales : Refunding
+  node refund_success : Refund Completed
 }
 
-node closed : Closed / Expired { layer: 3,   fill: cream100, stroke: cream500 }
-node end_node : End { layer: 3, shape: circle, fill: dark, color: white, weight: bold }
+node closed : Closed { layer: 3 }
 
-start_node -> pending_pay : Order Placed & Stock Held { weight: bold }
+pending_pay -> paid_unshipped : Pay { current: true }
+paid_unshipped -> shipped : Picked up { particles: true }
+shipped -> success : Signed
 
-pending_pay -> paid_unshipped : Payment Received { current: true, weight: bold, stroke: blue500 }
-paid_unshipped -> picking : Warehouse Accepted { stroke: blue400 }
-picking -> shipped : Carrier Pickup { particles: true, stroke: blue500 }
-shipped -> success : Signed / Auto-Confirmed { weight: bold, stroke: green500 }
+pending_pay -> closed : 30 min timeout { style: dotted, status: failed }
+paid_unshipped -> after_sales : Before ship { style: dashed }
+shipped -> after_sales : Return { style: dashed }
 
-pending_pay -> closed : Unpaid after 30 min { style: dotted, stroke: cream500, weight: thin }
-paid_unshipped -> after_sales : Refund Before Shipment { style: dashed, stroke: orange900 }
-shipped -> after_sales : Return After Delivery { style: dashed, stroke: orange900 }
+after_sales -> refund_success : Funds back { particles: true }
 
-after_sales -> refund_success : Funds Returned { particles: true, stroke: red500, weight: bold }
-after_sales -> refund_closed : Request Withdrawn { style: dotted, stroke: cream500 }
-
-success -> end_node : Archive Fulfillment { weight: thin, stroke: green500 }
-closed -> end_node : Release Stock { style: dotted, weight: thin, stroke: cream400 }
-refund_success -> end_node : Archive After-Sales { weight: thin, stroke: red500 }
+walkthrough {
+  step "1. Payment Window" : focus(pending_pay, paid_unshipped, closed) { description: "Unpaid orders expire after 30 minutes and release their stock." }
+  step "2. Forward Fulfillment" : focus(shipped, success) { description: "Paid orders move through picking and shipping to delivery." }
+  step "3. Refund Branch" : focus(after_sales, refund_success) { description: "Refunds branch off before or after shipment and end in a ledger entry." }
+}

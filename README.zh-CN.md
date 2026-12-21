@@ -6,7 +6,7 @@
 
 [![npm](https://img.shields.io/npm/v/@animark-org/mcp?label=%40animark-org%2Fmcp)](https://www.npmjs.com/package/@animark-org/mcp)
 
-**[在线体验 Studio](https://www.animark.org/studio)** · [问题反馈](https://github.com/animark-org/animark/issues/new/choose) · [讨论区](https://github.com/animark-org/animark/discussions)
+**[在线体验 Studio](https://www.animark.org/studio)** · [文档](https://www.animark.org/docs) · [问题反馈](https://github.com/animark-org/animark/issues/new/choose) · [讨论区](https://github.com/animark-org/animark/discussions) · [X @animark_org](https://x.com/animark_org)
 
 ![Animark Studio](assets/studio-overview.png)
 
@@ -15,29 +15,47 @@
 ## 核心特性
 
 - **40 种内置图表类型**：架构图、C4、时序图、流程图、状态图、ER、甘特图、鱼骨图、数据血缘、爆炸半径、链路追踪、Wardley 等。
-- **确定性双阶段布局**：先放置节点，再路由连线，相同文本得到相同画面。
-- **高可读排版**：所有图表共用 `TypeScale` 字号阶梯，完整显示时正文与标签不低于 12px。
+- **自动布局**：你只描述节点和连线，Animark 负责摆放和走线。需要固定位置时，用 `@pin` 钉住节点。
+- **可读的字号。** 100% 缩放下，节点与说明文字不小于 12px；连线标签和副标题为 11px，徽标为 10px。图会按画布缩放，屏上最小文字保持在 8px 以上。样式检查 `min-font-size` 会拒绝低于 10px 的显式 `fontSize`。
 - **架构体检**：5 条静态 [`ARCH_*` 规则](docs/arch-lint-rules.md)，发现跨层直连数据库、循环依赖等风险。
-- **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置。
-- **VS Code 扩展**：实时预览，代码与画布[双向高亮](integrations/vscode/README.md)。
+- **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置。不带 API 密钥时按 IP 共享每分钟 60 次的额度。
+- **VS Code 扩展**：侧边实时预览、边写边诊断、导出 SVG / PNG。[在 Marketplace 获取](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode)。
 
 ## 快速上手
 
-将以下代码粘贴到 [Studio](https://www.animark.org/studio)：
+将以下代码粘贴到 [Studio](https://www.animark.org/studio)。这是内置的时序图示例（示例文本为英文），也可直接使用 [examples/workflows/sequence.animark](examples/workflows/sequence.animark)：
 
+<!-- example:sequence:start -->
 ```animark
-flowchart
-title 订单结算
+sequence
+title Distributed Order Creation & Payment Sequence
+description Synchronous and asynchronous interactions across the API gateway, order service and inventory service
+version 3.0.0
 
-node submit : 提交订单 { shape: pill }
-node stock : 库存充足? { shape: diamond }
-node pay : 发起扣款 { current: true }
-node sold_out : 提示售罄
+actor User : Consumer
+actor Gateway : API Gateway
+actor OrderSvc : Order Service { current: true }
+actor InvSvc : Inventory Service { shape: database, critical: true }
 
-submit -> stock
-stock -> pay : 是 { particles: true }
-stock -> sold_out : 否 { style: dotted }
+note sc1 : Scenario - Consumer starts checkout { targets: [User, OrderSvc] }
+
+User -> Gateway : POST /checkout { particles: true }
+Gateway -> OrderSvc : Forward with UID
+OrderSvc -> InvSvc : gRPC: ReserveStock
+InvSvc --> OrderSvc : Stock Reserved { current: true }
+
+OrderSvc --> Gateway : Return Pay Token { particles: true }
+Gateway --> User : Show Checkout
+
+walkthrough {
+  step "1. Checkout Request" : focus(User, Gateway, OrderSvc) { description: "The gateway authenticates the buyer and forwards the order to the order service." }
+  step "2. Stock Reservation" : focus(OrderSvc, InvSvc) { description: "The order service reserves stock over gRPC before taking payment." }
+  step "3. Pay Token" : focus(OrderSvc, Gateway, User) { description: "The order service returns a payment token and the gateway shows the checkout page." }
+}
 ```
+<!-- example:sequence:end -->
+
+更多现成的图表见 [examples/](examples/README.md) 和[模板广场](https://www.animark.org/templates)。
 
 ## 接入 Claude Code / Cursor
 
@@ -48,15 +66,28 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.0.0"]
+      "args": ["-y", "@animark-org/mcp@2.3.0"]
     }
   }
 }
 ```
 
-也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@2.0.0 init`。需要 Node.js 20 或更高版本。
+也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@2.3.0 init`。需要 Node.js 20 或更高版本。
 
 开源的 MCP 桥接器位于 [animark-org/mcp-server](https://github.com/animark-org/mcp-server)，MCP 与客户端配置问题请提交到其 [Issue](https://github.com/animark-org/mcp-server/issues/new/choose)。
+
+## 集成
+
+| 集成 | 作用 | 安装 | 仓库 |
+|---|---|---|---|
+| **MCP server** | 让 AI 助手绘制、校验、体检和渲染图表 | `npx -y @animark-org/mcp@2.3.0 init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
+| **VS Code 扩展** | `.animark` 文件的实时预览、诊断与导出 | `code --install-extension animark-org.animark-vscode` | [animark-org/vscode-animark](https://github.com/animark-org/vscode-animark) |
+| **GitHub Action** | 检查 PR 中的图表，并用可视化对比评论 | `uses: animark-org/github-action@v1` | [animark-org/github-action](https://github.com/animark-org/github-action) |
+| **CLI** | 在 CI 中校验与体检，渲染 SVG / PNG，也可使用 Animark 云端（`--backend cloud`） | `npx @animark-org/runner --help` | [animark-org/runner](https://github.com/animark-org/runner) |
+| **Embed SDK** | 以 Web Component、React / Vue 组件或 Markdown 插件把图表放进你的页面或文档 | `npm install @animark-org/embed` | [animark-org/embed](https://github.com/animark-org/embed) |
+| **Agent Skill** | 教编码 Agent 编写并检查 Animark 图表 | `npx skills add animark-org/mcp-server` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
+
+各集成的简要页面与链接：[integrations/](integrations/mcp/README.md)。
 
 ## 仓库内容
 
@@ -64,8 +95,8 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
 |---|---|
 | [docs/quickstart.md](docs/quickstart.md) | 快速上手（英文） |
 | [docs/arch-lint-rules.md](docs/arch-lint-rules.md) | 架构体检规则（英文） |
-| [examples/](examples/README.md) | 可直接使用的 `.animark` 示例 |
-| [integrations/](integrations/mcp/README.md) | MCP Server 与 VS Code 扩展 |
+| [examples/](examples/README.md) | 可直接使用的 `.animark` 示例与预览图 |
+| [integrations/](integrations/mcp/README.md) | 各集成的安装入口 |
 | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) | 路线图与版本记录 |
 
 ## 安全与许可

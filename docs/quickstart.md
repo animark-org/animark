@@ -1,35 +1,42 @@
 # Quickstart
 
-## 1. Draw in the browser
+Open [Animark Studio](https://www.animark.org/studio), paste the code below and edit it; the canvas follows as you type. This is the built-in sequence example, also available as [examples/workflows/sequence.animark](../examples/workflows/sequence.animark).
 
-Open [Animark Studio](https://www.animark.org/studio), paste the code below and edit it; the canvas follows as you type.
-
+<!-- example:sequence:start -->
 ```animark
 sequence
-title Sign in
+title Distributed Order Creation & Payment Sequence
+description Synchronous and asynchronous interactions across the API gateway, order service and inventory service
+version 3.0.0
 
-actor user : User
-actor api : API
-actor db : Database { shape: database }
+actor User : Consumer
+actor Gateway : API Gateway
+actor OrderSvc : Order Service { current: true }
+actor InvSvc : Inventory Service { shape: database, critical: true }
 
-user -> api : POST /login { particles: true }
-api -> db : Find account
-db --> api : Account
-api --> user : Session
+note sc1 : Scenario - Consumer starts checkout { targets: [User, OrderSvc] }
+
+User -> Gateway : POST /checkout { particles: true }
+Gateway -> OrderSvc : Forward with UID
+OrderSvc -> InvSvc : gRPC: ReserveStock
+InvSvc --> OrderSvc : Stock Reserved { current: true }
+
+OrderSvc --> Gateway : Return Pay Token { particles: true }
+Gateway --> User : Show Checkout
+
+walkthrough {
+  step "1. Checkout Request" : focus(User, Gateway, OrderSvc) { description: "The gateway authenticates the buyer and forwards the order to the order service." }
+  step "2. Stock Reservation" : focus(OrderSvc, InvSvc) { description: "The order service reserves stock over gRPC before taking payment." }
+  step "3. Pay Token" : focus(OrderSvc, Gateway, User) { description: "The order service returns a payment token and the gateway shows the checkout page." }
+}
 ```
+<!-- example:sequence:end -->
 
-## 2. Learn the basics
+## Next
 
-- The first line is the diagram type (`flowchart`, `sequence`, `architecture`, ...).
-- `title` and `description` are optional.
-- Declare elements, then connect them. Exact keywords depend on the type; see the [examples](../examples/README.md).
-- Style with `{ key: value }` blocks, without quotes or trailing commas.
-- `current: true` highlights the subject, `critical: true` marks a bottleneck or failure.
-
-## 3. Work with your tools
-
-- AI assistants: [MCP server](../integrations/mcp/README.md)
-- Editors: [VS Code extension](../integrations/vscode/README.md)
-- Review a design: [architecture checks](arch-lint-rules.md)
+- [Get started in 5 minutes](https://www.animark.org/docs/getting-started/first-diagram): templates, AI and hand-written diagrams.
+- [Syntax basics](https://www.animark.org/docs/getting-started/syntax-basics): headers, nodes, connections and `{ key: value }` blocks.
+- [Examples](../examples/README.md) and the [template gallery](https://www.animark.org/templates).
+- [Integrations](../integrations/mcp/README.md) and [architecture checks](arch-lint-rules.md).
 
 Something off? [Open an issue](https://github.com/animark-org/animark/issues/new/choose).

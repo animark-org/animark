@@ -25,6 +25,9 @@ body:
         - Web Studio
         - MCP Server
         - VS Code Extension
+        - GitHub Action
+        - CLI / runner
+        - Embed SDK
         - Docs
     validations:
       required: true

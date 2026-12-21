@@ -1,36 +1,38 @@
 flowchart
+// Question answered: where can a checkout request be rejected or diverted between submit and persistence?
 title High-Concurrency Checkout & Anti-Overselling Pipeline
 description Standard high-concurrency order path combining Redis stock pre-deduction with an async message queue
 version 3.0.0
 
-box user_action : User Action { fill: cream100, stroke: cream300, style: dashed } {
-    node submit : Submit Order { shape: pill, fill: blue100, stroke: blue500 }
+box risk_control : Risk Control {
+  node submit : Submit Order { role: terminal }
+  node check_risk : Risk OK? { role: gate }
+  node risk_reject : Busy Notice { role: terminal }
 }
 
-box risk_control : Risk Control & Validation { fill: orange100, stroke: orange300 } {
-    node check_risk : Risk Check Passed? { shape: diamond, fill: orange100, stroke: orange900 }
-    node risk_reject : Show Network Busy Notice { shape: rect, fill: cream100, stroke: cream400 }
+box inventory : Inventory Service {
+  node check_stock : In Stock? { role: gate }
+  node stock_out : Sold Out { role: terminal }
+  node decr_redis : Reserve Stock { role: service, critical: true }
 }
 
-box inventory : Inventory Service { fill: red100, stroke: red200 } {
-    node check_stock : Query Redis Cache { shape: diamond, fill: green100, stroke: green500 }
-    node stock_out : Show Out of Stock Notice { shape: rect, fill: cream100, stroke: cream400 }
-    node decr_redis : Pre-deduct Redis Stock { shape: rect, fill: red500, color: white, critical: true }
+box order_sys : Order & Persistence {
+  node send_mq : Publish to Kafka { role: queue, current: true }
+  node db_insert : MySQL Consumer { role: store }
 }
 
-box order_sys : Order & Async Persistence { fill: blue100, stroke: blue200 } {
-    node send_mq : Publish to Kafka { shape: rect, fill: blue100, stroke: blue500, current: true }
-    node db_insert : MySQL Async Consumer { shape: database, fill: cream100, stroke: cream400 }
-    node success : Order Placed { shape: pill, fill: green100, stroke: green500, weight: bold }
+submit -> check_risk : Submit
+check_risk -> risk_reject : Blocked { style: dotted }
+check_risk -> check_stock : Pass { particles: true }
+
+check_stock -> stock_out : Sold out { style: dotted }
+check_stock -> decr_redis : Yes { particles: true }
+
+decr_redis -> send_mq : Reserved { particles: true }
+send_mq -> db_insert : Async { style: dotted }
+
+walkthrough {
+  step "1. Risk Gate" : focus(submit, check_risk, risk_reject) { description: "Every submit passes the account risk check before it can touch stock." }
+  step "2. Redis Pre-Deduction" : focus(check_stock, decr_redis, stock_out) { description: "An atomic Redis decrement reserves stock and rejects the sold-out path." }
+  step "3. Async Persistence" : focus(send_mq, db_insert) { description: "Kafka absorbs the peak while MySQL consumers write the order asynchronously." }
 }
-
-submit -> check_risk : Submit { stroke: blue500 }
-check_risk -> risk_reject : Blacklisted { style: dotted, stroke: orange900 }
-check_risk -> check_stock : Risk Passed { particles: true, stroke: orange900 }
-
-check_stock -> stock_out : Stock <= 0 { style: dotted, stroke: cream500 }
-check_stock -> decr_redis : In Stock { particles: true, stroke: green500 }
-
-decr_redis -> send_mq : Pre-deducted { particles: true, stroke: red500, weight: bold }
-send_mq -> success : Sync Response { current: true, stroke: green500, weight: bold }
-send_mq -> db_insert : Async Peak Shaving { style: dotted, stroke: blue500 }
