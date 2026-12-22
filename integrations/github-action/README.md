@@ -1,6 +1,6 @@
 # Animark GitHub Action
 
-Checks the `.animark` files changed in a pull request: it validates them, runs the architecture checks, and comments with a visual diff. Use `@v1` (current release v1.1.0), or pin a commit SHA.
+Checks the `.animark` files changed in a pull request: it validates them, runs the architecture checks, and comments with a visual diff. Use `@v1`, or pin a commit SHA.
 
 ```yaml
 - uses: animark-org/github-action@v1

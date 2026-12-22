@@ -8,7 +8,7 @@
 
 **[在线体验 Studio](https://www.animark.org/studio)** · [文档](https://www.animark.org/docs) · [问题反馈](https://github.com/animark-org/animark/issues/new/choose) · [讨论区](https://github.com/animark-org/animark/discussions) · [X @animark_org](https://x.com/animark_org)
 
-![Animark Studio](assets/studio-overview.png)
+![多可用区云架构图，连线上有流动的粒子](https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero.gif)
 
 > 本仓库是 Animark 的公开文档、示例与工单主页，不包含在线服务的源代码。
 
@@ -18,8 +18,19 @@
 - **自动布局**：你只描述节点和连线，Animark 负责摆放和走线。需要固定位置时，用 `@pin` 钉住节点。
 - **可读的字号。** 100% 缩放下，节点与说明文字不小于 12px；连线标签和副标题为 11px，徽标为 10px。图会按画布缩放，屏上最小文字保持在 8px 以上。样式检查 `min-font-size` 会拒绝低于 10px 的显式 `fontSize`。
 - **架构体检**：5 条静态 [`ARCH_*` 规则](docs/arch-lint-rules.md)，发现跨层直连数据库、循环依赖等风险。
-- **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置（`validate_dsl` 支持 `style`，返回样式告警）。不带 API 密钥时按 IP 共享每分钟 60 次的额度。
+- **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置（`validate_dsl` 支持 `style`，返回样式告警）。请求有限流：不带 API 密钥时按 IP 计，带密钥时按账号计，见[额度表](https://www.animark.org/docs/integrations/mcp-server)。
 - **VS Code 扩展**：侧边实时预览、边写边诊断、导出 SVG / PNG。[在 Marketplace 获取](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode)。
+
+## 效果
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero-dark.png">
+  <img alt="同一张图的静态版本" src="https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero-light.png">
+</picture>
+
+上面那张图的静态版本（Paper 浅色 / 深色，跟随你的系统主题）。源码：[hero.animark](assets/readme/hero.animark)。
+
+![Animark Studio](https://raw.githubusercontent.com/animark-org/animark/main/assets/studio-overview.png)
 
 ## 快速上手
 
@@ -39,12 +50,12 @@ actor InvSvc : Inventory Service { shape: database, critical: true }
 
 note sc1 : Scenario - Consumer starts checkout { targets: [User, OrderSvc] }
 
-User -> Gateway : POST /checkout { particles: true }
+User -> Gateway : POST /checkout
 Gateway -> OrderSvc : Forward with UID
 OrderSvc -> InvSvc : gRPC: ReserveStock
 InvSvc --> OrderSvc : Stock Reserved { current: true }
 
-OrderSvc --> Gateway : Return Pay Token { particles: true }
+OrderSvc --> Gateway : Return Pay Token
 Gateway --> User : Show Checkout
 
 walkthrough {
@@ -66,13 +77,13 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
   "mcpServers": {
     "animark": {
       "command": "npx",
-      "args": ["-y", "@animark-org/mcp@2.4.0"]
+      "args": ["-y", "@animark-org/mcp@latest"]
     }
   }
 }
 ```
 
-也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@2.4.0 init`。需要 Node.js 20 或更高版本。
+也可用安装器在项目中自动写入这两个文件：`npx @animark-org/mcp@latest init`。需要 Node.js 20 或更高版本。
 
 开源的 MCP 桥接器位于 [animark-org/mcp-server](https://github.com/animark-org/mcp-server)，MCP 与客户端配置问题请提交到其 [Issue](https://github.com/animark-org/mcp-server/issues/new/choose)。
 
@@ -80,10 +91,10 @@ Claude Code（项目内 `.mcp.json`）或 Cursor（`~/.cursor/mcp.json`）：
 
 | 集成 | 作用 | 安装 | 仓库 |
 |---|---|---|---|
-| **MCP server** | 让 AI 助手绘制、校验、体检和渲染图表 | `npx -y @animark-org/mcp@2.4.0 init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
+| **MCP server** | 让 AI 助手绘制、校验、体检和渲染图表 | `npx -y @animark-org/mcp@latest init` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
 | **VS Code 扩展** | `.animark` 文件的实时预览、诊断与导出 | `code --install-extension animark-org.animark-vscode` | [animark-org/vscode-animark](https://github.com/animark-org/vscode-animark) |
 | **GitHub Action** | 检查 PR 中的图表，并用可视化对比评论 | `uses: animark-org/github-action@v1` | [animark-org/github-action](https://github.com/animark-org/github-action) |
-| **CLI** | 在 CI 中校验与体检，渲染 SVG / PNG，也可使用 Animark 云端（`--backend cloud`） | `npx @animark-org/runner --help` | [animark-org/runner](https://github.com/animark-org/runner) |
+| **CLI** | 在 CI 中校验与体检，渲染 SVG / PNG，也可使用 Animark 云端（`--backend cloud`） | `npm install -g @animark-org/runner` | [animark-org/runner](https://github.com/animark-org/runner) |
 | **Embed SDK** | 以 Web Component、React / Vue 组件或 Markdown 插件把图表放进你的页面或文档 | `npm install @animark-org/embed` | [animark-org/embed](https://github.com/animark-org/embed) |
 | **Agent Skill** | 教编码 Agent 编写并检查 Animark 图表 | `npx skills add animark-org/mcp-server` | [animark-org/mcp-server](https://github.com/animark-org/mcp-server) |
 

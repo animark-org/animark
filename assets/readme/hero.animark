@@ -1,0 +1,66 @@
+architecture
+title Global E-Commerce Multi-AZ Cloud Architecture
+description ALB fans out to active-active us-east-1a and us-east-1b
+
+density compact
+
+service users(internet)[Global Users]
+service dns(aws-route53)[Route 53 Smart DNS]
+service cdn(aws-cloudfront)[CloudFront Edge CDN] { desc: 400+ edge locations }
+
+service alb(aws-alb)[Application Load Balancer]
+
+group vpc(cloud)[Production VPC 10.0.0.0/16]
+service probe(aws-lambda)[Health Probe Lambda]
+
+group az1(server)[AZ us-east-1a] in vpc
+service api1(aws-ecs)[Order Service Pod] in az1 { metrics: ×6, drilldown: order_trace }
+service cache1(aws-elasticache)[Redis Primary] in az1
+service db1(aws-rds)[Aurora Primary] in az1 { desc: Read-write, drilldown: aurora_internal }
+
+group az2(server)[AZ us-east-1b] in vpc
+service api2(aws-ecs)[Order Service Pod] in az2 { metrics: ×6 }
+service db2(aws-rds)[Aurora Replica] in az2 { desc: Read-only }
+service cache2(aws-elasticache)[Redis Replica] in az2
+
+users:R --> L:dns [DNS]
+dns:R --> L:cdn [Geo]
+probe:T --> B:alb [Health Check] { style: dotted }
+cdn:R --> L:alb[HTTPS] { particles: true }
+alb:B --> T:api1 [gRPC] { particles: true }
+alb:B --> T:api2 [gRPC] { particles: true }
+api1:B --> T:cache1 [Cache Read]
+api1:B --> T:db1 [RW SQL] { particles: true }
+api2:B --> T:cache2 [Cache Read]
+api2:B --> T:db2 [RO SQL]
+db1:R --> L:db2 [Replication] { style: dashed, particles: true }
+cache1:B --> B:cache2 [Async Sync] { style: dashed }
+
+
+layers {
+  layer order_trace title: "Order Request Trace" {
+    tracing
+    title Create-order call waterfall
+    span s1(api-gw)[POST /orders] [0ms, 180ms]
+    span s2(order-svc)[createOrder] [12ms, 150ms] parent: s1
+    span s3(redis)[GET stock] [20ms, 32ms] parent: s2
+    span s4(aurora)[INSERT order] [40ms, 135ms] { parent: s2, status: slow, particles: true }
+  }
+
+  layer aurora_internal title: "Aurora Cluster Internals" {
+    architecture
+    group cluster(aws-rds)[Aurora Cluster]
+    service writer(aws-rds)[Writer Instance] in cluster
+    service reader(aws-rds)[Reader Instance] in cluster
+    service storage(aws-s3)[Shared Storage Volume (6 copies)]
+    writer --> storage [Redo log write] { particles: true }
+    reader --> storage [Page read]
+    writer --> reader [Replica lag < 20ms] { style: dashed }
+  }
+}
+
+walkthrough {
+  step "1. Global Edge" : focus(svc_users, svc_dns, svc_cdn) { description: "DNS and CloudFront route users to the nearest healthy origin." }
+  step "2. Active-Active Compute" : focus(svc_alb, svc_api1, svc_api2) { description: "The ALB fans out to order pods in both availability zones." }
+  step "3. Replicated Data" : focus(svc_db1, svc_db2, svc_cache1, svc_cache2) { description: "Aurora and Redis replicate across zones for failover." }
+}

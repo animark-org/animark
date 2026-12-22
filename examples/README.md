@@ -19,7 +19,7 @@ These files are generated from the built-in examples of Animark Studio, so they 
 
 ## Regenerating
 
-Generated from animark-web commit `e12de2b1`.
+Generated from animark-web commit `a1b8d1ab`.
 
 ```bash
 node scripts/sync-examples.mjs --write      # regenerate files and this table
