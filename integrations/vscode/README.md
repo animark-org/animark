@@ -1,6 +1,6 @@
 # Animark for VS Code
 
-The extension (current release 0.3.0) gives `.animark` and `.amk` files a live side preview, diagnostics while you type, completion and hover help, snippets, and SVG / PNG export.
+The extension gives `.animark` and `.amk` files a live side preview, diagnostics while you type, completion and hover help, snippets, and SVG / PNG export.
 
 ## Install
 

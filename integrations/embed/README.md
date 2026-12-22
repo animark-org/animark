@@ -1,6 +1,6 @@
 # Animark Embed SDK
 
-`@animark-org/embed` (current release 1.2.0, MIT license) shows a diagram inside your own page or documentation: a `<animark-diagram>` web component, React and Vue 3 components, and remark / markdown-it plugins for `animark` code blocks. The diagram is a sandboxed, lazy-loaded frame of Animark's `/embed` page.
+`@animark-org/embed` (MIT license) shows a diagram inside your own page or documentation: a `<animark-diagram>` web component, React and Vue 3 components, and remark / markdown-it plugins for `animark` code blocks. The diagram is a sandboxed, lazy-loaded frame of Animark's `/embed` page.
 
 ```bash
 npm install @animark-org/embed

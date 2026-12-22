@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   examples:
@@ -40,7 +40,11 @@ jobs:
       - name: Compare with npm latest (warning only)
         shell: bash
         run: |
-          pinned=$(grep -ohE '@animark-org/mcp@[0-9]+\.[0-9]+\.[0-9]+' README.md README.zh-CN.md integrations/mcp/README.md | sed 's/.*@//' | sort -u)
+          pinned=$(grep -ohE '@animark-org/mcp@[0-9]+\.[0-9]+\.[0-9]+' README.md README.zh-CN.md integrations/mcp/README.md | sed 's/.*@//' | sort -u || true)
+          if [ -z "$pinned" ]; then
+            echo "No pinned MCP version in the docs (they use @latest)."
+            exit 0
+          fi
           if [ "$(printf '%s\n' "$pinned" | grep -c .)" -ne 1 ]; then
             echo "::warning::The docs pin different MCP versions: $(printf '%s' "$pinned" | tr '\n' ' ')"
           fi
