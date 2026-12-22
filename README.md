@@ -21,17 +21,6 @@ Diagrams as code, brought to life with animation.
 - **AI collaboration over MCP**: [`@animark-org/mcp`](integrations/mcp/README.md) runs with `npx`, with no configuration needed to draw, validate and lint (`validate_dsl` supports `style`, which returns style warnings). Requests are rate limited, per IP address without an API key and per account with one: see the [quota table](https://www.animark.org/docs/integrations/mcp-server#hosted-endpoint-quota-requests-per-minute).
 - **VS Code extension**: live side preview, diagnostics while you type, and SVG / PNG export. [Get it from the Marketplace](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode).
 
-## What it looks like
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero-dark.png">
-  <img alt="The same architecture diagram as a still image" src="https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero-light.png">
-</picture>
-
-A still of the diagram above, in Paper light or dark to match your system. Source: [hero.animark](assets/readme/hero.animark).
-
-![Animark Studio](https://raw.githubusercontent.com/animark-org/animark/main/assets/studio-overview.png)
-
 ## Quick start
 
 Paste this into [Studio](https://www.animark.org/studio). It is the built-in sequence example, also available as [examples/workflows/sequence.animark](examples/workflows/sequence.animark):

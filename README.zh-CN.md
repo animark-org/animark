@@ -21,17 +21,6 @@
 - **MCP 协作**：[`@animark-org/mcp`](integrations/mcp/README.md) 通过 `npx` 启动，画图、校验、体检无需任何配置（`validate_dsl` 支持 `style`，返回样式告警）。请求有限流：不带 API 密钥时按 IP 计，带密钥时按账号计，见[额度表](https://www.animark.org/docs/integrations/mcp-server#云端端点额度-每分钟请求数)。
 - **VS Code 扩展**：侧边实时预览、边写边诊断、导出 SVG / PNG。[在 Marketplace 获取](https://marketplace.visualstudio.com/items?itemName=animark-org.animark-vscode)。
 
-## 效果
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero-dark.png">
-  <img alt="同一张图的静态版本" src="https://raw.githubusercontent.com/animark-org/animark/main/assets/readme/hero-light.png">
-</picture>
-
-上面那张图的静态版本（Paper 浅色 / 深色，跟随你的系统主题）。源码：[hero.animark](assets/readme/hero.animark)。
-
-![Animark Studio](https://raw.githubusercontent.com/animark-org/animark/main/assets/studio-overview.png)
-
 ## 快速上手
 
 将以下代码粘贴到 [Studio](https://www.animark.org/studio)。这是内置的时序图示例（示例文本为英文），也可直接使用 [examples/workflows/sequence.animark](examples/workflows/sequence.animark)：
